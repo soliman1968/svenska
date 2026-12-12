@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>بطاقات السويدية والعربية</title>
   <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#17203d" />
+  <meta name="theme-color" content="#17203d" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -77,6 +77,8 @@
     .btn-edit:hover { background: #1e40af; }
     .btn-danger { background: #7f1d1d; }
     .btn-danger:hover { background: #991b1b; }
+    .btn-audio { background: #0f766e; }
+    .btn-audio:hover { background: #0d9488; }
     .controls-box {
       background: #121a33;
       border: 1px solid #243056;
@@ -202,7 +204,7 @@
     }
     .nav-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
       gap: 6px;
       margin-bottom: 7px;
     }
@@ -364,6 +366,7 @@
       <div class="nav-grid">
         <button class="btn btn-secondary" id="prevBtn">&lt; السابقة</button>
         <button class="btn btn-secondary" id="flipBtn">اقلب البطاقة</button>
+        <button class="btn btn-audio" id="speakCardBtn">اسمع بالسويدية</button>
         <button class="btn btn-secondary" id="nextBtn">التالية &gt;</button>
       </div>
 
@@ -400,7 +403,10 @@
             <span class="pill" id="quizProgress">السؤال: 0 / 0</span>
             <span class="pill" id="quizScore">النتيجة: 0 صح • 0 خطأ</span>
           </div>
-          <button class="btn btn-secondary" id="toggleExamSettingsBtn" style="padding: 4px 9px; font-size: 0.76rem;">إعدادات الامتحان</button>
+          <div class="stats-group">
+            <button class="btn btn-audio" id="speakExamBtn" style="padding: 4px 9px; font-size: 0.76rem;">اسمع</button>
+            <button class="btn btn-secondary" id="toggleExamSettingsBtn" style="padding: 4px 9px; font-size: 0.76rem;">إعدادات الامتحان</button>
+          </div>
         </div>
 
         <div id="quizQuestionArea">
@@ -466,6 +472,23 @@
     let examWrong = 0;
     let examAnswered = false;
 
+    function speakSwedish(text) {
+      const cleanText = (text || "").trim();
+      if (!cleanText) return;
+      if (!("speechSynthesis" in window)) {
+        alert("المتصفح أو الجهاز الحالي لا يدعم النطق الصوتي.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = "sv-SE";
+      utterance.rate = 0.95;
+      const voices = window.speechSynthesis.getVoices();
+      const svVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("sv"));
+      if (svVoice) utterance.voice = svVoice;
+      window.speechSynthesis.speak(utterance);
+    }
+
     function saveCards() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
     }
@@ -528,6 +551,7 @@
       const noteText = document.getElementById("noteText");
       const openEditBtn = document.getElementById("openEditBtn");
       const deleteCardBtn = document.getElementById("deleteCardBtn");
+      const speakCardBtn = document.getElementById("speakCardBtn");
 
       if (!list.length) {
         cardCat.textContent = "فارغ";
@@ -535,11 +559,13 @@
         arBox.style.display = "none";
         openEditBtn.disabled = true;
         deleteCardBtn.disabled = true;
+        speakCardBtn.disabled = true;
         return;
       }
 
       openEditBtn.disabled = false;
       deleteCardBtn.disabled = false;
+      speakCardBtn.disabled = false;
 
       const item = list[currentIndex];
       cardCat.textContent = item.cat + (item.status === "easy" ? " • أعرفها" : " • للمراجعة");
@@ -559,6 +585,18 @@
         select.appendChild(opt);
       }
     }
+
+    document.getElementById("speakCardBtn").onclick = (e) => {
+      e.stopPropagation();
+      const list = getFilteredCards();
+      if (!list.length) return;
+      speakSwedish(list[currentIndex].sv);
+    };
+
+    document.getElementById("speakExamBtn").onclick = () => {
+      if (!examQuestions.length || examIndex >= examQuestions.length) return;
+      speakSwedish(examQuestions[examIndex].sv);
+    };
 
     document.getElementById("cardsModeBtn").onclick = () => {
       document.getElementById("cardsModeBtn").classList.add("active");
@@ -865,6 +903,11 @@
       };
       reader.readAsText(file);
     };
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
 
     render();
   </script>
