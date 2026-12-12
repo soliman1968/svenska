@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بطاقات السويدية والعربية</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background-color: #0b1020;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, #17203d, #1e2952);
+      border: 1px solid #2d3b6e;
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header h1 { font-size: 1.15rem; margin-bottom: 2px; }
+    .header p { font-size: 0.78rem; color: #cbd5e1; }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .mode-tab {
+      border: 1px solid #334155;
+      background: #121a33;
+      color: #e2e8f0;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .mode-tab.active {
+      background: #4f46e5;
+      border-color: #6366f1;
+      color: #fff;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      background: #4f46e5;
+    }
+    .btn:hover { background: #4338ca; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+    .btn-secondary:hover { background: #273549; }
+    .btn-easy { background: #065f46; }
+    .btn-review { background: #78350f; }
+    .btn-edit { background: #1d4ed8; }
+    .btn-edit:hover { background: #1e40af; }
+    .btn-danger { background: #7f1d1d; }
+    .btn-danger:hover { background: #991b1b; }
+    .controls-box {
+      background: #121a33;
+      border: 1px solid #243056;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+    .search-input, .field-input, .field-textarea, .field-select {
+      width: 100%;
+      background: #0b1020;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-bottom: 7px;
+    }
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 7px;
+      font-size: 0.78rem;
+    }
+    .pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cats-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 9px;
+    }
+    .cat-btn {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #121a33;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.82rem;
+    }
+    .cat-btn.active {
+      background: #4f46e5;
+      border-color: #6366f1;
+      color: #fff;
+      font-weight: bold;
+    }
+    .card {
+      background: #121a33;
+      border: 1px solid #273561;
+      border-radius: 16px;
+      padding: 18px 14px;
+      margin-bottom: 10px;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+    .card-cat {
+      font-size: 0.75rem;
+      color: #93c5fd;
+      background: #1e293b;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+    .sv-text {
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: #ffffff;
+      margin-bottom: 6px;
+      direction: ltr;
+    }
+    .ar-question-text {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .ar-box {
+      width: 100%;
+      background: #0b1020;
+      border: 1px solid #2d3b6e;
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 6px;
+    }
+    .ar-text {
+      font-size: 1.05rem;
+      color: #a7f3d0;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .note-text {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .card-manage-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .io-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .quiz-box {
+      background: #121a33;
+      border: 1px solid #273561;
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .quiz-opt {
+      width: 100%;
+      text-align: right;
+      background: #0b1020;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .quiz-opt.ltr {
+      direction: ltr;
+      text-align: left;
+    }
+    .quiz-opt:hover:not(:disabled) {
+      border-color: #6366f1;
+      background: #17203d;
+    }
+    .quiz-opt.correct {
+      background: #064e3b;
+      border-color: #10b981;
+      color: #ecfdf5;
+      font-weight: bold;
+    }
+    .quiz-opt.wrong {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fef2f2;
+    }
+    .quiz-feedback {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #0b1020;
+      border: 1px solid #2d3b6e;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      display: none;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #121a33;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .modal h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    label { display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>بطاقات السويدية والعربية</h1>
+        <p>جمل وكلمات سويدية مع ترجمة عربية — بدون لفظ عربي</p>
+      </div>
+      <button class="btn" id="openAddBtn">+ إضافة كلمة / جملة</button>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="cardsModeBtn">وضع البطاقات</button>
+      <button class="mode-tab" id="examModeBtn">قسم الامتحان</button>
+    </div>
+
+    <div id="cardsSection">
+      <div class="controls-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="ابحث في السويدي أو الترجمة العربية..." />
+        <div class="stats-row">
+          <span class="pill" id="totalCount">الإجمالي: 0</span>
+          <span class="pill" id="easyCount">أعرفها: 0</span>
+          <span class="pill" id="reviewCount">للمراجعة: 0</span>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-secondary" id="toggleReviewOnlyBtn">وضع المراجعة فقط</button>
+          <button class="btn btn-secondary" id="shuffleBtn">خلط البطاقات</button>
+        </div>
+      </div>
+
+      <div class="cats-row" id="catsRow"></div>
+
+      <div class="card" id="flashcard">
+        <div class="card-cat" id="cardCat">عام</div>
+        <div class="sv-text" id="svText">Hur är läget?</div>
+        <div class="ar-box" id="arBox" style="display:none;">
+          <div class="ar-text" id="arText">كيف الحال؟</div>
+          <div class="note-text" id="noteText"></div>
+        </div>
+      </div>
+
+      <div class="status-grid">
+        <button class="btn btn-review" id="markReviewBtn">أحتاج مراجعة</button>
+        <button class="btn btn-easy" id="markEasyBtn">أعرفها</button>
+      </div>
+
+      <div class="card-manage-grid">
+        <button class="btn btn-edit" id="openEditBtn">تعديل البطاقة</button>
+        <button class="btn btn-danger" id="deleteCardBtn">حذف البطاقة</button>
+      </div>
+
+      <div class="nav-grid">
+        <button class="btn btn-secondary" id="prevBtn">&lt; السابقة</button>
+        <button class="btn btn-secondary" id="flipBtn">اقلب البطاقة</button>
+        <button class="btn btn-secondary" id="nextBtn">التالية &gt;</button>
+      </div>
+
+      <div class="io-row">
+        <button class="btn btn-secondary" id="exportBtn">تصدير JSON</button>
+        <button class="btn btn-secondary" id="importBtn">استيراد JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" />
+      </div>
+    </div>
+
+    <div id="examSection" style="display:none;">
+      <div class="controls-box">
+        <label for="examDirection">اتجاه الامتحان</label>
+        <select id="examDirection" class="field-select">
+          <option value="sv-to-ar">من السويدية إلى العربية</option>
+          <option value="ar-to-sv">من العربية إلى السويدية</option>
+        </select>
+
+        <label for="examScope">نطاق الأسئلة</label>
+        <select id="examScope" class="field-select">
+          <option value="all">جميع البطاقات</option>
+          <option value="review">بطاقات المراجعة فقط</option>
+          <option value="currentCat">التصنيف المحدد حالياً</option>
+        </select>
+
+        <div class="actions-row">
+          <button class="btn" id="startExamBtn">بدء / إعادة الامتحان</button>
+        </div>
+      </div>
+
+      <div class="quiz-box" id="quizContainer">
+        <div class="stats-row">
+          <span class="pill" id="quizProgress">السؤال: 0 / 0</span>
+          <span class="pill" id="quizScore">النتيجة: 0 صح • 0 خطأ</span>
+        </div>
+
+        <div id="quizQuestionArea">
+          <div class="card-cat" id="quizCat">التصنيف</div>
+          <div class="sv-text" id="quizQuestionText">اضغط بدء الامتحان</div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+        </div>
+
+        <div class="actions-row" style="margin-top: 8px;">
+          <button class="btn btn-secondary" id="nextQuestionBtn" style="display:none;">السؤال التالي &gt;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cardModal">
+    <div class="modal">
+      <h2 id="modalTitle">إضافة كلمة أو جملة جديدة</h2>
+      <label for="svInput">النص السويدي</label>
+      <input type="text" id="svInput" class="field-input" placeholder="مثال: Det är lugnt" />
+
+      <label for="arInput">الترجمة العربية</label>
+      <input type="text" id="arInput" class="field-input" placeholder="مثال: لا بأس / الوضع هادئ" />
+
+      <label for="catSelect">التصنيف</label>
+      <select id="catSelect" class="field-select">
+        <option value="تحيات وردود">تحيات وردود</option>
+        <option value="حياة يومية">حياة يومية</option>
+        <option value="كلمات وعبارات">كلمات وعبارات</option>
+      </select>
+
+      <label for="noteInput">ملاحظة اختيارية</label>
+      <textarea id="noteInput" rows="2" class="field-textarea" placeholder="ملاحظة قصيرة إن وجدت..."></textarea>
+
+      <div class="actions-row">
+        <button class="btn" id="saveCardBtn">حفظ البطاقة</button>
+        <button class="btn btn-secondary" id="closeModalBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "svenska_arabiska_flashcards_v1";
+    const defaultCards = [
+      { id: 1, sv: "Hur är läget?", ar: "كيف الحال؟", cat: "تحيات وردود", note: "عبارة يومية شائعة", status: "review" },
+      { id: 2, sv: "Det är lugnt.", ar: "لا بأس / الوضع هادئ.", cat: "تحيات وردود", note: "تُستخدم للطمأنة أو الرد", status: "review" },
+      { id: 3, sv: "Kan du hjälpa mig?", ar: "هل يمكنك مساعدتي؟", cat: "حياة يومية", note: "سؤال مهذب ومفيد", status: "review" },
+      { id: 4, sv: "Jag förstår inte.", ar: "أنا لا أفهم.", cat: "كلمات وعبارات", note: "تُستخدم عند الحاجة للتوضيح", status: "review" }
+    ];
+
+    let cards = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultCards;
+    let selectedCat = "الكل";
+    let searchQuery = "";
+    let reviewOnly = false;
+    let showBack = false;
+    let currentIndex = 0;
+    let editingCardId = null;
+
+    let examQuestions = [];
+    let examIndex = 0;
+    let examCorrect = 0;
+    let examWrong = 0;
+    let examAnswered = false;
+
+    function saveCards() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getFilteredCards() {
+      return cards.filter(c => {
+        const matchCat = selectedCat === "الكل" || c.cat === selectedCat;
+        const q = searchQuery.trim().toLowerCase();
+        const matchSearch = !q || c.sv.toLowerCase().includes(q) || c.ar.toLowerCase().includes(q) || (c.note || "").toLowerCase().includes(q);
+        const matchReview = !reviewOnly || c.status !== "easy";
+        return matchCat && matchSearch && matchReview;
+      });
+    }
+
+    function renderCategories() {
+      const cats = ["الكل", ...new Set(cards.map(c => c.cat))];
+      const catsRow = document.getElementById("catsRow");
+      catsRow.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "cat-btn" + (selectedCat === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          selectedCat = cat;
+          currentIndex = 0;
+          showBack = false;
+          render();
+        };
+        catsRow.appendChild(btn);
+      });
+    }
+
+    function render() {
+      saveCards();
+      renderCategories();
+
+      const easyTotal = cards.filter(c => c.status === "easy").length;
+      const reviewTotal = cards.length - easyTotal;
+      document.getElementById("totalCount").textContent = "الإجمالي: " + cards.length;
+      document.getElementById("easyCount").textContent = "أعرفها: " + easyTotal;
+      document.getElementById("reviewCount").textContent = "للمراجعة: " + reviewTotal;
+      document.getElementById("toggleReviewOnlyBtn").style.background = reviewOnly ? "#4f46e5" : "";
+
+      const list = getFilteredCards();
+      if (currentIndex >= list.length) currentIndex = 0;
+
+      const cardCat = document.getElementById("cardCat");
+      const svText = document.getElementById("svText");
+      const arBox = document.getElementById("arBox");
+      const arText = document.getElementById("arText");
+      const noteText = document.getElementById("noteText");
+      const openEditBtn = document.getElementById("openEditBtn");
+      const deleteCardBtn = document.getElementById("deleteCardBtn");
+
+      if (!list.length) {
+        cardCat.textContent = "فارغ";
+        svText.textContent = "لا توجد بطاقات مطابقة";
+        arBox.style.display = "none";
+        openEditBtn.disabled = true;
+        deleteCardBtn.disabled = true;
+        return;
+      }
+
+      openEditBtn.disabled = false;
+      deleteCardBtn.disabled = false;
+
+      const item = list[currentIndex];
+      cardCat.textContent = item.cat + (item.status === "easy" ? " • أعرفها" : " • للمراجعة");
+      svText.textContent = item.sv;
+      arText.textContent = item.ar;
+      noteText.textContent = item.note ? "ملاحظة: " + item.note : "";
+      arBox.style.display = showBack ? "block" : "none";
+    }
+
+    function ensureCategoryOption(cat) {
+      const select = document.getElementById("catSelect");
+      const exists = Array.from(select.options).some(opt => opt.value === cat);
+      if (!exists && cat) {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+      }
+    }
+
+    document.getElementById("cardsModeBtn").onclick = () => {
+      document.getElementById("cardsModeBtn").classList.add("active");
+      document.getElementById("examModeBtn").classList.remove("active");
+      document.getElementById("cardsSection").style.display = "block";
+      document.getElementById("examSection").style.display = "none";
+    };
+
+    document.getElementById("examModeBtn").onclick = () => {
+      document.getElementById("examModeBtn").classList.add("active");
+      document.getElementById("cardsModeBtn").classList.remove("active");
+      document.getElementById("cardsSection").style.display = "none";
+      document.getElementById("examSection").style.display = "block";
+      startExam();
+    };
+
+    function getExamPool() {
+      const scope = document.getElementById("examScope").value;
+      if (scope === "review") return cards.filter(c => c.status !== "easy");
+      if (scope === "currentCat" && selectedCat !== "الكل") return cards.filter(c => c.cat === selectedCat);
+      return [...cards];
+    }
+
+    function startExam() {
+      const pool = getExamPool();
+      examQuestions = shuffleArray(pool);
+      examIndex = 0;
+      examCorrect = 0;
+      examWrong = 0;
+      examAnswered = false;
+      renderExamQuestion();
+    }
+
+    function renderExamQuestion() {
+      const progressEl = document.getElementById("quizProgress");
+      const scoreEl = document.getElementById("quizScore");
+      const catEl = document.getElementById("quizCat");
+      const qTextEl = document.getElementById("quizQuestionText");
+      const optionsEl = document.getElementById("quizOptions");
+      const feedbackEl = document.getElementById("quizFeedback");
+      const nextBtn = document.getElementById("nextQuestionBtn");
+
+      scoreEl.textContent = `النتيجة: ${examCorrect} صح • ${examWrong} خطأ`;
+      feedbackEl.style.display = "none";
+      nextBtn.style.display = "none";
+      optionsEl.innerHTML = "";
+
+      if (!examQuestions.length) {
+        progressEl.textContent = "السؤال: 0 / 0";
+        catEl.textContent = "تنبيه";
+        qTextEl.className = "ar-question-text";
+        qTextEl.textContent = "لا توجد بطاقات كافية في هذا النطاق للامتحان.";
+        return;
+      }
+
+      if (examIndex >= examQuestions.length) {
+        const total = examQuestions.length;
+        const pct = Math.round((examCorrect / total) * 100);
+        progressEl.textContent = `اكتمل الامتحان (${total} / ${total})`;
+        catEl.textContent = "النتيجة النهائية";
+        qTextEl.className = "ar-question-text";
+        qTextEl.textContent = `أجبت بشكل صحيح على ${examCorrect} من ${total} (${pct}%)`;
+        return;
+      }
+
+      examAnswered = false;
+      const direction = document.getElementById("examDirection").value;
+      const current = examQuestions[examIndex];
+      progressEl.textContent = `السؤال: ${examIndex + 1} / ${examQuestions.length}`;
+      catEl.textContent = current.cat;
+
+      if (direction === "sv-to-ar") {
+        qTextEl.className = "sv-text";
+        qTextEl.textContent = current.sv;
+      } else {
+        qTextEl.className = "ar-question-text";
+        qTextEl.textContent = current.ar;
+      }
+
+      const distractors = shuffleArray(cards.filter(c => c.id !== current.id)).slice(0, 3);
+      const choices = shuffleArray([current, ...distractors]);
+
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-opt" + (direction === "ar-to-sv" ? " ltr" : "");
+        btn.textContent = direction === "sv-to-ar" ? choice.ar : choice.sv;
+
+        btn.onclick = () => {
+          if (examAnswered) return;
+          examAnswered = true;
+          const isCorrect = choice.id === current.id;
+
+          if (isCorrect) {
+            examCorrect++;
+            btn.classList.add("correct");
+            feedbackEl.textContent = "إجابة صحيحة!" + (current.note ? " — ملاحظة: " + current.note : "");
+          } else {
+            examWrong++;
+            btn.classList.add("wrong");
+            const rightText = direction === "sv-to-ar" ? current.ar : current.sv;
+            feedbackEl.textContent = `إجابة خاطئة. الصحيح: ${rightText}` + (current.note ? ` — ملاحظة: ${current.note}` : "");
+            Array.from(optionsEl.children).forEach((el, idx) => {
+              if (choices[idx].id === current.id) el.classList.add("correct");
+            });
+          }
+
+          Array.from(optionsEl.children).forEach(el => { el.disabled = true; });
+          scoreEl.textContent = `النتيجة: ${examCorrect} صح • ${examWrong} خطأ`;
+          feedbackEl.style.display = "block";
+          nextBtn.style.display = "inline-block";
+        };
+
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById("startExamBtn").onclick = startExam;
+    document.getElementById("examDirection").onchange = startExam;
+    document.getElementById("examScope").onchange = startExam;
+    document.getElementById("nextQuestionBtn").onclick = () => {
+      examIndex++;
+      renderExamQuestion();
+    };
+
+    document.getElementById("flipBtn").onclick = () => { showBack = !showBack; render(); };
+    document.getElementById("flashcard").onclick = () => { showBack = !showBack; render(); };
+
+    document.getElementById("nextBtn").onclick = () => {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      currentIndex = (currentIndex + 1) % list.length;
+      showBack = false;
+      render();
+    };
+
+    document.getElementById("prevBtn").onclick = () => {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      currentIndex = (currentIndex - 1 + list.length) % list.length;
+      showBack = false;
+      render();
+    };
+
+    document.getElementById("markEasyBtn").onclick = () => {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      const target = cards.find(c => c.id === list[currentIndex].id);
+      if (target) target.status = "easy";
+      render();
+    };
+
+    document.getElementById("markReviewBtn").onclick = () => {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      const target = cards.find(c => c.id === list[currentIndex].id);
+      if (target) target.status = "review";
+      render();
+    };
+
+    document.getElementById("shuffleBtn").onclick = () => {
+      cards = shuffleArray(cards);
+      currentIndex = 0;
+      showBack = false;
+      render();
+    };
+
+    document.getElementById("toggleReviewOnlyBtn").onclick = () => {
+      reviewOnly = !reviewOnly;
+      currentIndex = 0;
+      showBack = false;
+      render();
+    };
+
+    document.getElementById("searchInput").oninput = (e) => {
+      searchQuery = e.target.value;
+      currentIndex = 0;
+      render();
+    };
+
+    const modal = document.getElementById("cardModal");
+
+    document.getElementById("openAddBtn").onclick = () => {
+      editingCardId = null;
+      document.getElementById("modalTitle").textContent = "إضافة كلمة أو جملة جديدة";
+      document.getElementById("saveCardBtn").textContent = "حفظ البطاقة";
+      document.getElementById("svInput").value = "";
+      document.getElementById("arInput").value = "";
+      document.getElementById("catSelect").value = "تحيات وردود";
+      document.getElementById("noteInput").value = "";
+      modal.classList.add("open");
+    };
+
+    document.getElementById("openEditBtn").onclick = () => {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      const currentItem = list[currentIndex];
+      editingCardId = currentItem.id;
+      ensureCategoryOption(currentItem.cat);
+      document.getElementById("modalTitle").textContent = "تعديل البطاقة";
+      document.getElementById("saveCardBtn").textContent = "حفظ التعديلات";
+      document.getElementById("svInput").value = currentItem.sv;
+      document.getElementById("arInput").value = currentItem.ar;
+      document.getElementById("catSelect").value = currentItem.cat;
+      document.getElementById("noteInput").value = currentItem.note || "";
+      modal.classList.add("open");
+    };
+
+    document.getElementById("deleteCardBtn").onclick = () => {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      const currentItem = list[currentIndex];
+      if (!confirm("هل تريد حذف هذه البطاقة؟")) return;
+      cards = cards.filter(c => c.id !== currentItem.id);
+      if (currentIndex > 0) currentIndex--;
+      showBack = false;
+      render();
+    };
+
+    document.getElementById("closeModalBtn").onclick = () => {
+      editingCardId = null;
+      modal.classList.remove("open");
+    };
+
+    document.getElementById("saveCardBtn").onclick = () => {
+      const sv = document.getElementById("svInput").value.trim();
+      const ar = document.getElementById("arInput").value.trim();
+      const cat = document.getElementById("catSelect").value;
+      const note = document.getElementById("noteInput").value.trim();
+
+      if (!sv || !ar) {
+        alert("يرجى إدخال النص السويدي والترجمة العربية معاً.");
+        return;
+      }
+
+      if (editingCardId !== null) {
+        const target = cards.find(c => c.id === editingCardId);
+        if (target) {
+          target.sv = sv;
+          target.ar = ar;
+          target.cat = cat;
+          target.note = note;
+        }
+        editingCardId = null;
+      } else {
+        cards.unshift({
+          id: Date.now(),
+          sv,
+          ar,
+          cat,
+          note,
+          status: "review"
+        });
+        currentIndex = 0;
+      }
+
+      document.getElementById("svInput").value = "";
+      document.getElementById("arInput").value = "";
+      document.getElementById("noteInput").value = "";
+      modal.classList.remove("open");
+      render();
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(cards, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "svenska-cards.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (Array.isArray(imported)) {
+            cards = imported;
+            currentIndex = 0;
+            showBack = false;
+            render();
+          }
+        } catch {
+          alert("ملف JSON غير صالح.");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    render();
+  </script>
+</body>
+</html>
